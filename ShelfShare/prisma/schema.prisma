@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id             String   @id @default(cuid())
+  isbn13         String?  @unique
+  isbn10         String?  @unique
+  title          String
+  author         String
+  authorSort     String
+  genres         String[]
+  coverUrl       String?
+  openlibraryKey String?
+  createdAt      DateTime @default(now())
+  reviews        Review[]
+  entries        LibraryEntry[]
+}
+
+model LibraryEntry {
+  id            String   @id @default(cuid())
+  userId        String
+  bookId        String
+  shelf         String   // owned | borrowed | wishlist | none
+  tbr           Boolean  @default(false)
+  ratingQ       Int      @default(0) // 0..20 => *0.25
+  readingFormat String   // audiobook | physical | ereader
+  notes         String?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([userId, ratingQ])
+  @@index([userId, tbr])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  userId     String
+  bookId     String
+  ratingQ    Int
+  recommend  Boolean  @default(false)
+  bodyMd     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Quote {
+  id        String   @id @default(cuid())
+  reviewId  String
+  body      String
+  page      Int?
+  location  String?
+  createdAt DateTime @default(now())
+}
